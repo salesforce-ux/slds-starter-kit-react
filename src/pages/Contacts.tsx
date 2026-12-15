@@ -20,9 +20,9 @@ import { getAllContacts, type Contact } from '../data/contacts';
 const SEARCH_FIELDS: (keyof Contact)[] = ['name', 'company', 'title', 'email'];
 
 const ROW_ACTIONS = [
-  { id: 0, label: 'View', value: 'view' },
-  { id: 1, label: 'Edit', value: 'edit' },
-  { id: 2, label: 'Delete', value: 'delete' },
+  { id: 'view', label: 'View', value: 'view' },
+  { id: 'edit', label: 'Edit', value: 'edit' },
+  { id: 'delete', label: 'Delete', value: 'delete' },
 ];
 
 // The list-view toolbar icons the LWC page header renders in its row-2 controls
@@ -86,7 +86,6 @@ export default function Contacts({ navigate }: ContactsProps) {
       </SimpleDataTableCell>
     );
   };
-  RowNumberCell.displayName = SimpleDataTableCell.displayName;
 
   // Custom cell that renders the contact name as an interactive, link-styled
   // button that navigates to the detail route (matches the LWC 'button' column
@@ -107,7 +106,6 @@ export default function Contacts({ navigate }: ContactsProps) {
       </SimpleDataTableCell>
     );
   };
-  NameCell.displayName = SimpleDataTableCell.displayName;
 
   // Phone renders as a tel: link (LWC 'phone' column type — blue link).
   const PhoneCell = ({ item, ...props }: { item?: Contact }) => {
@@ -118,7 +116,6 @@ export default function Contacts({ navigate }: ContactsProps) {
       </SimpleDataTableCell>
     );
   };
-  PhoneCell.displayName = SimpleDataTableCell.displayName;
 
   // Email renders as a mailto: link with a leading envelope icon (LWC 'email'
   // column type — blue link prefixed by a utility:email glyph).
@@ -139,11 +136,13 @@ export default function Contacts({ navigate }: ContactsProps) {
       </SimpleDataTableCell>
     );
   };
-  EmailCell.displayName = SimpleDataTableCell.displayName;
 
-  const handleSort = (sort: { property: string; sortDirection: SortDirection }) => {
-    setSortColumn(sort.property as keyof Contact);
-    setSortDirection(sort.sortDirection);
+  const handleSort = (
+    _event: unknown,
+    { property, sortDirection: direction }: { property: string; sortDirection: SortDirection }
+  ) => {
+    setSortColumn(property as keyof Contact);
+    setSortDirection(direction);
   };
 
   // Controlled row selection (DSR selectRows="checkbox"). onRowChange hands back
@@ -154,10 +153,10 @@ export default function Contacts({ navigate }: ContactsProps) {
     setSelection(data.selection as Contact[]);
   };
 
-  // Signature matches SimpleDataTableRowActionsProps['onAction']: (item, selection).
-  const handleRowAction = (item: Record<string, unknown>, selectionArg: unknown) => {
-    const contact = item as Contact;
-    const action = selectionArg as { value: string };
+  // Signature matches SimpleDataTableRowActionsProps['onAction']: (event, { item, option }).
+  const handleRowAction = (_event: unknown, data: { item: Record<string, unknown>; option: unknown }) => {
+    const contact = data.item as Contact;
+    const action = data.option as { value?: string };
     if (action.value === 'view') {
       navigate(`/contacts/${contact.id}`);
     } else if (action.value === 'delete') {
@@ -279,6 +278,13 @@ export default function Contacts({ navigate }: ContactsProps) {
     </>
   );
 
+  // DSR warns unless isSorted and sortDirection are both truthy or both
+  // unset, so only the active column gets a sortDirection.
+  const sortProps = (field: keyof Contact) => {
+    const isSorted = sortColumn === field;
+    return { sortable: true, isSorted, sortDirection: isSorted ? sortDirection : undefined };
+  };
+
   return (
     <div className="slds-p-horizontal_medium">
       {/* `truncate` from the DSR __examples__/object-home.jsx sample isn't in
@@ -301,8 +307,8 @@ export default function Contacts({ navigate }: ContactsProps) {
             title="Switch list view"
           />
         }
-        onRenderActions={actions}
-        onRenderControls={controls}
+        actions={actions()}
+        controls={controls()}
         variant="object-home"
       />
       <SimpleDataTable
@@ -321,25 +327,19 @@ export default function Contacts({ navigate }: ContactsProps) {
           label="Name"
           property="name"
           primaryColumn
-          sortable
-          isSorted={sortColumn === 'name'}
-          sortDirection={sortDirection}
+          {...sortProps('name')}
         >
           <NameCell />
         </SimpleDataTableColumn>
         <SimpleDataTableColumn
           label="Account Name"
           property="company"
-          sortable
-          isSorted={sortColumn === 'company'}
-          sortDirection={sortDirection}
+          {...sortProps('company')}
         />
         <SimpleDataTableColumn
           label="Title"
           property="title"
-          sortable
-          isSorted={sortColumn === 'title'}
-          sortDirection={sortDirection}
+          {...sortProps('title')}
         />
         <SimpleDataTableColumn label="Phone" property="phone">
           <PhoneCell />

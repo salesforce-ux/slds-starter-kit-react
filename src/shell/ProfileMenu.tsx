@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dropdown, DropdownTrigger, Button, Avatar } from '@salesforce/design-system-react';
+import { Dropdown, Button, Avatar } from '@salesforce/design-system-react';
 import type { ColorMode } from '../theme/useColorMode';
 import type { SldsVersion } from '../theme/useSldsVersion';
 
@@ -82,30 +82,31 @@ export default function ProfileMenu({
       className="profile-menu__dropdown"
       // DSR MenuDropdown defaults `length` to '5', which adds
       // `slds-dropdown_length-5` (max-height: 200px + overflow: auto) and
-      // clips this grouped menu after ~5 rows — hiding Dark/System and the
-      // whole Vertical Nav group behind a scroll. The LWC profileMenu caps
-      // nothing and shows every row, so disable the cap with length={null}
-      // (menu-list only adds the length class when the prop is truthy).
-      length={null}
+      // clips this grouped menu after ~5 rows. v11 no longer accepts
+      // length={null} to opt out, so the cap is lifted in shell.css
+      // (.profile-menu__dropdown .slds-dropdown_length-5) to show every row
+      // like the LWC profileMenu.
       isOpen={isOpen}
-      onOpen={() => setIsOpen(true)}
-      onClose={() => setIsOpen(false)}
+      onRequestOpen={() => setIsOpen(true)}
+      onRequestClose={() => setIsOpen(false)}
       options={options}
       value={value}
-      onSelect={(option) => {
-        const [group, raw] = String(option.value ?? '').split(':');
+      // With `multiple`, data.value is the whole next selection array; the
+      // clicked item is data.option.
+      onSelect={(_event, { option }) => {
+        const selected = 'value' in option ? option.value : undefined;
+        const [group, raw] = String(selected ?? '').split(':');
         if (group === 'sldsVersion') onSldsVersionChange(Number(raw) as SldsVersion);
         else if (group === 'colorMode') onColorModeChange(raw as ColorMode);
         else if (group === 'verticalNav') onVerticalNavChange(raw === 'on');
         // Intentionally leave the menu open (parity A07).
       }}
-    >
-      <DropdownTrigger>
+      trigger={
         <Button variant="base" className="profile-menu__trigger">
           <Avatar variant="user" size="medium" initials="AG" label="Austin Guevara" />
           <span className="slds-assistive-text">Open profile menu</span>
         </Button>
-      </DropdownTrigger>
-    </Dropdown>
+      }
+    />
   );
 }

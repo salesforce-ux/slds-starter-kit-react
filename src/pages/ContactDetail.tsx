@@ -115,7 +115,7 @@ export default function ContactDetail({ params }: ContactDetailProps) {
         label="Contact"
         title={contact.name}
         details={details}
-        onRenderActions={actions}
+        actions={actions()}
       />
       <div className="slds-grid slds-gutters slds-m-top_medium">
         <div className="slds-col slds-size_1-of-1 slds-medium-size_8-of-12">

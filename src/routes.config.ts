@@ -1,3 +1,5 @@
+import { internalRoutes } from './internalFeatures';
+
 /**
  * Single source of truth for app routes.
  * Consumed by router.ts (matching, titles) and app (nav maps, nav items).
@@ -58,4 +60,5 @@ export const routes: RouteConfig[] = [
     title: 'Builder',
     app: 'builder',
   },
+  ...internalRoutes,
 ];

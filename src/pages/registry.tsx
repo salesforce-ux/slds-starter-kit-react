@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { internalComponents } from '../internalFeatures';
 import Home from './Home';
 import Icons from './Icons';
 import Contacts from './Contacts';
@@ -17,4 +18,5 @@ export const ROUTE_COMPONENTS: Record<string, ComponentType<PageProps>> = {
   'page-contacts': Contacts,
   'page-contact-detail': ContactDetail,
   'page-builder': Builder,
+  ...internalComponents,
 };

@@ -62,7 +62,7 @@ export default function Home() {
   const toastId = useRef(0);
   const [inputValue, setInputValue] = useState('');
   const [emailValue, setEmailValue] = useState('');
-  const [dateValue, setDateValue] = useState<Date | undefined>(undefined);
+  const [dateValue, setDateValue] = useState<Date | null>(null);
   const [checkboxGroupValues, setCheckboxGroupValues] = useState<string[]>([]);
   const [selectedRadioValue, setSelectedRadioValue] = useState('option1');
   const [comboboxSelection, setComboboxSelection] = useState([comboboxOptions[0]]);
@@ -153,13 +153,22 @@ export default function Home() {
             </fieldset>
           </div>
           <div className="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_small home-input-item-second">
-            <RadioGroup labels={{ label: 'Radio Group' }}>
+            <RadioGroup
+              labels={{ label: 'Radio Group' }}
+              value={selectedRadioValue}
+              onChange={(_event, data) => {
+                if (data.value != null) setSelectedRadioValue(data.value);
+              }}
+            >
               {radioOptions.map((option) => (
                 <Radio
                   key={option.id}
                   id={option.id}
                   labels={{ label: option.label }}
                   value={option.id}
+                  // The group-aware Radio (radio-group/radio) isn't a root
+                  // export, so the root Radio still needs its own controlled
+                  // props; they mirror the group's `value`.
                   checked={selectedRadioValue === option.id}
                   onChange={() => setSelectedRadioValue(option.id)}
                 />
@@ -208,7 +217,7 @@ export default function Home() {
       <Card heading="Other Input Types" className="slds-m-bottom_large">
         <div className="slds-m-bottom_medium">
           <Slider
-            label="Slider Control"
+            labels={{ label: 'Slider Control' }}
             value={sliderValue}
             min={0}
             max={100}
@@ -220,7 +229,7 @@ export default function Home() {
           </div>
         </div>
         <Textarea
-          label="Text Area"
+          labels={{ label: 'Text Area' }}
           placeholder="Enter multiple lines of text..."
           value={textAreaValue}
           onChange={(event) => setTextAreaValue(event.target.value)}
@@ -467,6 +476,8 @@ export default function Home() {
             key={t.id}
             variant={t.variant}
             duration={3000}
+            // v11 renders the close button only when dismissible (LWC parity).
+            dismissible
             labels={{ heading: t.title, details: t.message }}
             onRequestClose={() => setToasts((cur) => cur.filter((x) => x.id !== t.id))}
           />

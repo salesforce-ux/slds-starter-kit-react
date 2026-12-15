@@ -1,3 +1,5 @@
+import { internalApps, internalPages } from './internalFeatures';
+
 /**
  * Single source of truth for "apps" — a layer above routes.
  *
@@ -55,7 +57,22 @@ export const apps: AppConfig[] = [
     defaultPath: '/builder',
     pages: [],
   },
+  ...internalApps.map((app) => ({ ...app, pages: [...app.pages] })),
 ];
+
+for (const pages of internalPages) {
+  for (const app of apps) {
+    const placement = pages[app.id];
+    if (!placement) continue;
+    if (placement.defaultPath) {
+      app.pages.unshift(...placement.items);
+      app.defaultPath = placement.defaultPath;
+      continue;
+    }
+    const anchor = placement.after ? app.pages.indexOf(placement.after) : -1;
+    app.pages.splice(anchor === -1 ? app.pages.length : anchor + 1, 0, ...placement.items);
+  }
+}
 
 export const DEFAULT_APP_ID = 'standard';
 

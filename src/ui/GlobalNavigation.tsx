@@ -136,8 +136,8 @@ export default function GlobalNavigation({
               iconVariant="container"
               assistiveText={{ icon: 'Open object switcher menu' }}
               options={switcherOptions}
-              onSelect={(option: { value?: string | number }) => {
-                if (option.value != null) onNavigate(String(option.value));
+              onSelect={(_event, { value }) => {
+                if (value != null) onNavigate(String(value));
               }}
             />
           </>

@@ -70,7 +70,7 @@ export default function Builder({ onExit }: BuilderProps) {
         className="slds-m-left_xx-small"
         variant="icon-filled"
         iconName="toggle_panel_left"
-        active={showLeftPanel}
+        isActive={showLeftPanel}
         assistiveText={{ icon: 'Toggle components panel' }}
         onClick={() => setShowLeftPanel((prev) => !prev)}
       />

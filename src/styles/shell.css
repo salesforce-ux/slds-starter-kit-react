@@ -178,6 +178,12 @@
 .profile-menu__dropdown .slds-dropdown__header {
   padding-block: 0.5rem 0.25rem;
 }
+/* Show every row: lift MenuDropdown's default length-5 cap (v11 has no
+   length={null} opt-out). The scoped selector out-specifies the SLDS rule. */
+.profile-menu__dropdown .slds-dropdown_length-5 {
+  max-height: none;
+  overflow: visible;
+}
 
 /* A header action button reads as pressed while its panel is open: tint the
    glyph with the accent color (overrides the muted neutral fill above; 3-class
