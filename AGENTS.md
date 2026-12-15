@@ -65,7 +65,7 @@ npm run test:e2e   # Playwright visual-regression (baselines in tests/e2e/__base
 
 ### Dependency note
 
-`@salesforce/design-system-react` is pinned to an exact **v11 prerelease** (currently `11.0.0-rc.1`) from npm (prereleases can break between versions — e.g. alpha.5 renamed `DataTable` to `SimpleDataTable`). `npm install` may need `--legacy-peer-deps`. The package can't be patched from here — work around its quirks in app code (documented inline where they bite).
+`@salesforce/design-system-react` is pinned to an exact **v11 prerelease** (currently `11.0.0-rc.2`) from npm (prereleases can break between versions — e.g. alpha.5 renamed `DataTable` to `SimpleDataTable`). `npm install` may need `--legacy-peer-deps`. The package can't be patched from here — work around its quirks in app code (documented inline where they bite).
 
 ### Skills
 

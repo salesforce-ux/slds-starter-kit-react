@@ -117,7 +117,7 @@ For another target, publish a Pages build with `npx gh-pages -d dist -o <remote-
 ## Tooling and references
 
 - `react` and `react-dom` (19), `typescript`, and `vite` provide the runtime, type checking, builds, and hot reload.
-- `@salesforce/design-system-react` is pinned to an exact v11 prerelease (currently `11.0.0-rc.1`). Prereleases can change APIs between versions (for example, alpha.5 renamed `DataTable` to `SimpleDataTable`). A `package.json` override aligns its SLDS dependency with the app's version.
+- `@salesforce/design-system-react` is pinned to an exact v11 prerelease (currently `11.0.0-rc.2`). Prereleases can change APIs between versions (for example, alpha.5 renamed `DataTable` to `SimpleDataTable`). A `package.json` override aligns its SLDS dependency with the app's version.
 - `@salesforce-ux/design-system` and `@salesforce-ux/design-system-2` supply SLDS 1 and SLDS 2 styles and icon sprites.
 - [Vitest](https://vitest.dev) with Testing Library, and [Playwright](https://playwright.dev).
 - Project skills live in `.agent/skills/<skill-id>/`.

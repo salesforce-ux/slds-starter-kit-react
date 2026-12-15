@@ -20,7 +20,7 @@
   "dependencies": {
     "@salesforce-ux/design-system": "2.29.0",
     "@salesforce-ux/design-system-2": "^2.264.1",
-    "@salesforce/design-system-react": "11.0.0-rc.1",
+    "@salesforce/design-system-react": "11.0.0-rc.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
