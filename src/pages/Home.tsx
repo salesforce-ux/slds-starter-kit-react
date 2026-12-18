@@ -44,18 +44,14 @@ type ToastEntry = {
   variant: 'info' | 'success' | 'warning' | 'error';
 };
 
-// Simple email shape check for the inline-validation demo (parity C06).
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Render dates as "Sep 17, 2026" to match the LWC date field (parity C03);
-// DSR's default formatter emits "9/17/2026".
 const formatDatePickerValue = (date?: Date | null): string =>
   date instanceof Date && !Number.isNaN(date.getTime())
     ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : '';
 
-// Custom parser (round-trips the formatted string and avoids DSR's default-parser
-// deprecation warning).
+// A custom parser avoids DSR’s default-parser deprecation and accepts the displayed format.
 const parseDatePickerValue = (str: string): Date => new Date(str);
 
 export default function Home() {
@@ -77,8 +73,6 @@ export default function Home() {
     setToasts((current) => [...current, { id: toastId.current, title, message, variant }]);
   };
 
-  // Inline email validation: only flag a non-empty value that fails the shape
-  // check, matching the LWC "Enter a valid email address..." error.
   const emailError =
     emailValue.trim() !== '' && !EMAIL_PATTERN.test(emailValue.trim())
       ? 'Enter a valid email address, such as name@email.com.'
@@ -121,8 +115,6 @@ export default function Home() {
           </div>
           <div className="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_small">
             <DatePicker
-              // Empty placeholder (LWC shows none) + full-column width via the
-              // block trigger class (parity C02/C03).
               labels={{ label: 'Date Picker', placeholder: '' }}
               triggerClassName="home-datepicker"
               formatter={formatDatePickerValue}
@@ -166,9 +158,7 @@ export default function Home() {
                   id={option.id}
                   labels={{ label: option.label }}
                   value={option.id}
-                  // The group-aware Radio (radio-group/radio) isn't a root
-                  // export, so the root Radio still needs its own controlled
-                  // props; they mirror the group's `value`.
+                  // DSR only exports standalone Radio, so each option needs controlled props.
                   checked={selectedRadioValue === option.id}
                   onChange={() => setSelectedRadioValue(option.id)}
                 />
@@ -197,10 +187,6 @@ export default function Home() {
           <div className="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_small">
             <Checkbox
               variant="toggle"
-              // Match the LWC toggle (parity C08): a "Toggle Switch" field
-              // label, Active/Inactive state text, and role="switch" so the
-              // control is announced as a switch (not a plain checkbox) — the
-              // standard ARIA switch pattern layered on the native checkbox.
               role="switch"
               labels={{
                 label: 'Toggle Switch',
@@ -237,15 +223,7 @@ export default function Home() {
       </Card>
 
       <Card heading="Button Variants" className="slds-m-bottom_large">
-        {/*
-          No slds-button-group wrapper: the LWC original wraps these in one, but
-          each <lightning-button> renders its .slds-button inside a shadow root,
-          so the group's `:first-child`/`:last-child` border-radius rules never
-          match and the buttons stay fully-rounded pills. DSR renders .slds-button
-          directly in the light DOM, so a group here would flatten the inner edges
-          into a segmented control. A plain row + per-button margins matches the
-          LWC visual (separate pills).
-        */}
+        {/* LWC shadow roots prevent button-group CSS from joining the pills. Leave these light-DOM buttons separate to match. */}
         <div>
           <Button
             className="slds-m-right_x-small"
@@ -279,12 +257,6 @@ export default function Home() {
       </Card>
 
       <Card heading="Icon Buttons" className="slds-m-bottom_large">
-        {/*
-          iconVariant="border" gives the bordered circular icon button that the
-          LWC <lightning-button-icon> renders by default. Plain row (no
-          slds-button-group) for the same shadow-DOM reason as Button Variants
-          above — separate bordered circles, matching the LWC visual.
-        */}
         <div>
           <Button
             className="slds-m-right_x-small"
@@ -325,12 +297,6 @@ export default function Home() {
       </Card>
 
       <Card heading="Badges" className="slds-m-bottom_large">
-        {/*
-          Match the LWC originals, which are neutral badges (no theme color):
-          only the Success badge carries slds-badge_lightest; the rest are
-          default. DSR's color="success|warning|error" would tint them
-          green/yellow/red, diverging from the LWC visual.
-        */}
         <Badge content="Default Badge" />
         <Badge className="slds-m-left_small slds-badge_lightest" content="Success Badge" />
         <Badge className="slds-m-left_small" content="Warning Badge" />
@@ -350,13 +316,7 @@ export default function Home() {
       </Card>
 
       <Card heading="Popover" className="slds-m-bottom_large">
-        {/*
-          The LWC original renders its ui-popover component as always-visible static
-          markup (no click-to-open trigger) — see
-          design-system-2-starter-kit/src/modules/ui/popover/popover.html. Match that
-          here with plain slds-popover markup instead of DSR's Popover, which is a
-          trigger/overlay component.
-        */}
+        {/* Use static markup to match the always-visible LWC demo. DSR’s Popover needs a trigger. */}
         <div className="slds-p-around_medium popover-demo">
           <section className="slds-popover slds-nubbin_left" role="dialog" aria-label="Base popover">
             <Button
@@ -430,14 +390,9 @@ export default function Home() {
       </div>
 
       {modalOpen && (
-        // Mirrors the LWC demoModal (modal-header + body + footer): a tagline
-        // under the heading, the same body copy, and a Cancel/Confirm footer.
-        // Both footer buttons just close the modal — the LWC handleConfirm
-        // returns 'confirmed' but home.js never consumes the result.
         <Modal
           isOpen
-          // medium = width:70% (~896px at desktop), matching the LWC dialog
-          // width; DSR's default is a narrower 640px (parity C15).
+          // Override DSR’s narrower default to match the LWC dialog width.
           size="medium"
           heading="Demo Modal"
           tagline="This is a demo modal built with design-system-react."
@@ -469,14 +424,10 @@ export default function Home() {
 
       <ToastContainer>
         {toasts.map((t) => (
-          // duration auto-dismisses so toasts don't accumulate (parity C30);
-          // heading = variant title + details = message reproduces the LWC
-          // two-line toast (parity C31).
           <Toast
             key={t.id}
             variant={t.variant}
             duration={3000}
-            // v11 renders the close button only when dismissible (LWC parity).
             dismissible
             labels={{ heading: t.title, details: t.message }}
             onRequestClose={() => setToasts((cur) => cur.filter((x) => x.id !== t.id))}

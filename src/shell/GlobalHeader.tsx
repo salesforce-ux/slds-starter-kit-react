@@ -1,12 +1,8 @@
 import { Input, InputIcon, Icon, Button, ButtonGroup, Dropdown } from '@salesforce/design-system-react';
 
-// Placeholder menu item for the demo button-menus (favorites / global actions /
-// help). The LWC globalHeader gives each of these a single non-functional
-// `lightning-menu-item label="Menu Item One"`, so mirror that verbatim.
 const PLACEHOLDER_MENU = [{ label: 'Menu Item One', value: 'item1' }];
 import ProfileMenu from './ProfileMenu';
-import type { ColorMode } from '../theme/useColorMode';
-import type { SldsVersion } from '../theme/useSldsVersion';
+import type { ColorMode, SldsVersion } from '../events';
 
 export default function GlobalHeader({
   colorMode, onColorModeChange, verticalNav, onVerticalNavChange,
@@ -21,18 +17,7 @@ export default function GlobalHeader({
   selectedPanel?: string | null;
   onPanelToggle: (name: string) => void;
 }) {
-  // No `slds-global-header_container` wrapper: that SLDS class is
-  // `position: fixed`, which the LWC original does not use here (see
-  // design-system-2-starter-kit's globalHeader.html — it's a plain
-  // lightning-layout with no fixed container). Fixed positioning took the
-  // header out of flow and let the nav underneath render at the same
-  // position, hidden behind it and unclickable.
-  //
-  // The right-hand action cluster mirrors the LWC globalHeader: Agentforce,
-  // favorites (star + menu), global actions, guidance, help, setup,
-  // notifications, and the profile avatar. These are demo chrome — the icon
-  // buttons carry titles/assistive text for a11y but no wired behavior, same
-  // as the LWC handlers which are placeholders.
+  // The fixed SLDS header container hides the nav beneath it. Leave the header in flow to match LWC.
   return (
     <header>
       <div className="slds-global-header slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
@@ -40,12 +25,6 @@ export default function GlobalHeader({
           <Icon assistiveText={{ label: 'Salesforce' }} category="utility" name="salesforce1" size="large" />
         </div>
         <div className="slds-global-header__item slds-global-header__item_search">
-          {/*
-            slds-container_small + _center mirrors the LWC search input
-            (max-width 30rem, centered) so the field width/position matches
-            (parity A03). iconLeft adds the magnifying-glass affordance the LWC
-            search variant renders (parity C07).
-          */}
           <Input
             className="slds-container_small slds-container_center"
             assistiveText={{ label: 'Search' }}
@@ -67,14 +46,6 @@ export default function GlobalHeader({
               aria-pressed={selectedPanel === 'Agentforce'}
               onClick={() => onPanelToggle('Agentforce')}
             />
-            {/* Favorites: LWC wraps a button-icon-stateful (star, size="small")
-                + a button-menu (chevron, icon-size="small") in a
-                lightning-button-group, rendering an enclosed segmented pill.
-                Those render as `slds-button_icon-border` + `slds-button_icon-
-                small` (24×24, transparent fill) — NOT border-filled (white) or
-                the default 32×32. Mirror that with iconVariant="border" +
-                iconSize="small" on both; the Dropdown as the last child gets
-                `slds-button_last`, joining star and chevron into one pill. */}
             <ButtonGroup className="slds-m-right_xx-small">
               <Button
                 variant="icon"
@@ -96,13 +67,7 @@ export default function GlobalHeader({
                 options={PLACEHOLDER_MENU}
               />
             </ButtonGroup>
-            {/* Global Actions: LWC button-menu (variant=container, nubbin=true).
-                A DSR Dropdown gives the same container icon trigger. LWC's menu
-                is `slds-dropdown_left slds-nubbin_top-left`, min-width 96px — so
-                width="xx-small" (6rem min) and nubbinPosition="top left" (which
-                DSR maps to a left-aligned dialog with the top-left nubbin).
-                Without these the DSR default was `slds-dropdown_medium` (320px)
-                right-aligned — much wider and shifted left of the trigger. */}
+            {/* DSR defaults to a wide, right-aligned menu. Set the width and nubbin to match LWC. */}
             <div className="slds-m-right_xx-small">
               <Dropdown
                 nubbinPosition="top left"
@@ -126,9 +91,6 @@ export default function GlobalHeader({
               aria-pressed={selectedPanel === 'Guidance Center'}
               onClick={() => onPanelToggle('Guidance Center')}
             />
-            {/* Help: LWC button-menu (variant=container, nubbin=true) → DSR
-                Dropdown, same `slds-dropdown_left slds-nubbin_top-left` /
-                min-width 96px treatment as Global Actions above. */}
             <div className="slds-m-right_xx-small">
               <Dropdown
                 nubbinPosition="top left"

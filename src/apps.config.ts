@@ -1,31 +1,5 @@
+import type { AppConfig } from './contracts';
 import { internalApps, internalPages } from './internalFeatures';
-
-/**
- * Single source of truth for "apps" — a layer above routes.
- *
- * Each app declares:
- *   id          - Stable identifier used in storage and events
- *   label       - Display name shown in the App Launcher (waffle)
- *   variant     - Navigation layout: "standard" (tabs) or "console" (object switcher)
- *   pathPrefix  - URL prefix that scopes the app's routes (e.g. /app, /console)
- *   defaultPath - Where to land when the app is opened from the App Launcher
- *   pages       - Ordered list of navPage ids (from routes.config.ts) the app
- *                 surfaces in its primary navigation. Pages can be shared
- *                 across multiple apps.
- *
- * Routes themselves stay in routes.config.ts with logical (un-prefixed) paths;
- * the router strips/prepends the active app's prefix on the way in/out.
- */
-
-export type AppConfig = {
-  id: string;
-  label: string;
-  variant: 'standard' | 'console' | 'builder';
-  icon: string;
-  pathPrefix: string;
-  defaultPath: string;
-  pages: string[];
-};
 
 export const APP_STORAGE_KEY = 'shell-current-app';
 
@@ -117,7 +91,6 @@ export function withAppPrefix(logicalPath: string, app: AppConfig | null): strin
   return `${app.pathPrefix}${logicalPath}`;
 }
 
-/** Last-used app id from localStorage, or DEFAULT_APP_ID. */
 export function getPersistedAppId(): string {
   try {
     const stored = localStorage.getItem(APP_STORAGE_KEY);

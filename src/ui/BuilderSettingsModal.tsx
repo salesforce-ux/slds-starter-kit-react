@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Input, Modal } from '@salesforce/design-system-react';
 
-// Ports the LWC `ui/builderSettingsModal` (a lightning/modal): edits the page
-// name and returns the trimmed value on Save. LWC opens it imperatively and
-// awaits a result; the React port is a controlled dialog — `onSave` receives
-// the trimmed name, `onCancel` dismisses. The draft value is seeded from
-// `initialName` each time the modal opens.
 type BuilderSettingsModalProps = {
   isOpen: boolean;
   initialName: string;

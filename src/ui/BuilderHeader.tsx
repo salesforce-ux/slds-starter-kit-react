@@ -1,13 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { Icon } from '@salesforce/design-system-react';
 
-// Ports the LWC `ui/builderHeader`: the `slds-builder-header` banner (back /
-// app-name / doc-title / Settings+Help utilities) plus an optional
-// `slds-builder-toolbar`. The LWC template exposes `toolbar-actions-left` and
-// `toolbar-actions-right` named slots; here the Builder page passes those as
-// the `toolbarLeft` / `toolbarRight` props. Inverse icons match the dark
-// builder-header bar (DSR `Icon` supports the `inverse` boolean, same as the
-// vertical-nav rail).
 type BuilderHeaderProps = {
   appName?: string;
   documentTitle?: string;

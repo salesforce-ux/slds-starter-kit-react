@@ -1,10 +1,6 @@
 # Agent guidelines: SLDS Starter Kit (React)
 
-This repository is a **React recreation** of the [SLDS Starter Kit (LWC)](https://github.com/salesforce-ux/slds-starter-kit-lwc). It uses **React 19**, **TypeScript**, **Vite**, and **SLDS** via [`@salesforce/design-system-react`](https://github.com/salesforce/design-system-react) (DSR), with a small config-driven client-side router. The goal is semantic and visual parity with the LWC original. See [docs/development.md](docs/development.md) for the full development reference.
-
-> This is a React app, not LWC. There are no `.html` templates, no synthetic shadow DOM, no `lightning-*` base components, and no `@salesforce/afv-skills` dependency. Do not apply LWC conventions here.
-
----
+This repository is a **React recreation** of the [SLDS Starter Kit (LWC)](https://github.com/salesforce-ux/slds-starter-kit-lwc). It uses **React 19**, **TypeScript**, **Vite**, and **SLDS** via [`@salesforce/design-system-react`](https://github.com/salesforce/design-system-react) (DSR), with a small config-driven client-side router. The goal is semantic and visual parity with the LWC original.
 
 ## Project-specific guidance
 
@@ -53,29 +49,22 @@ SLDS 2 (Cosmos) is the default; SLDS 1 loads lazily on demand. Theme swap is han
 
 SLDS sprites are copied by `vite-plugin-static-copy` and served at `/assets/node_modules/@salesforce-ux/design-system/assets/icons/**`. `IconSettings.iconPath` in `src/main.tsx` is set to match and is prefixed with the build base path. There is no icon codegen step. If icons render blank, check that `iconPath` matches the served sprite path.
 
-### Testing — always run all three before considering work done
+### TypeScript
 
-```bash
-npm run build      # tsc -b + vite build — catches type errors the runners miss
-npm test           # Vitest unit/component tests (colocated *.test.ts[x] in src/)
-npm run test:e2e   # Playwright visual-regression (baselines in tests/e2e/__baselines__)
-```
+Shared app, route, and feature types live in `src/contracts.ts`. Callback types live in `src/events.ts`, and `Contact` lives in `src/data/contacts.ts`. Run `npm run typecheck` for a standalone compiler check.
 
-`npm test` and `npm run test:e2e` do **not** run `tsc`. Run `npm run build` too — a passing test run with a type error has shipped here before. If a visual change is intentional, re-baseline with `npm run test:e2e:update` and note why.
+### Testing
+
+Run `npm run check` and `npm run test:e2e` before completing a change. Use `npm run test:e2e:pages` to check routing and asset loading on a Pages build under a repo subpath.
 
 ### Dependency note
 
 `@salesforce/design-system-react` is pinned to an exact **v11 prerelease** (currently `11.0.0-rc.2`) from npm (prereleases can break between versions — e.g. alpha.5 renamed `DataTable` to `SimpleDataTable`). `npm install` may need `--legacy-peer-deps`. The package can't be patched from here — work around its quirks in app code (documented inline where they bite).
 
-### Skills
-
-| Skill path | Use |
-|------------|-----|
-| `.agent/skills/repo-setup/SKILL.md` | Saving or backing up work: host detection, prerequisites, repository creation, and initial push. |
-| `.agent/skills/first-time-deploy/SKILL.md` | First GitHub Pages deployment or sharing a published link. For repeat deployments, run `npm run deploy`. |
-
 ### GitHub Pages
 
-Publish only through `npm run deploy`: it runs `build:gh-pages` with hash routing and relative asset paths, and pushes `dist/` to `gh-pages` on `origin`. `npm run dev` and `npm run build` retain path routing. GitHub Pages must use **Deploy from a branch → gh-pages**; see [docs/development.md](docs/development.md#github-pages).
+Publish only through `npm run deploy`. It builds with hash routing and relative asset paths and pushes `dist/` to `gh-pages` on `origin`. Local development and standard builds use path routing.
 
-When asked about another push target, mention `gh-pages` options `-o <remote>` and `-r <url>`.
+For the first deployment, run the command to create `gh-pages`. Then select **Deploy from a branch**, **gh-pages**, and **/ (root)** in **Settings → Pages**. Get the published URL from that page.
+
+Use `DEPLOY_BASE` when you need an absolute Pages asset base. For another push target, use the `gh-pages` options `-o <remote>` or `-r <url>`.

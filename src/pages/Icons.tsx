@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Card, Badge, Button, Icon } from '@salesforce/design-system-react';
 import '../styles/icons.css';
 
-// DSR's `Icon` component types `category` as a union, not a plain string,
-// but the package only exports components from its root — not the
-// `IconCategory` type itself — so we mirror the union locally rather than
-// deep-importing an internal path or falling back to `as any`.
+// DSR does not export IconCategory, so mirror its union without a deep import.
 type IconCategoryName = 'action' | 'custom' | 'doctype' | 'standard' | 'utility';
 
 const STANDARD = ['account','contact','lead','opportunity','case','task','event','campaign','dashboard','report','user','knowledge','product','file','people','announcement','approval','bot','forecasts','goals','hierarchy','orders','settings','survey'];

@@ -11,11 +11,6 @@ import {
 import { getContactById } from '../data/contacts';
 import '../styles/contacts.css';
 
-// Fixed activity feed ported verbatim from LWC `contactDetail.js`
-// (ACTIVITY_ITEMS) — this app has no real activity data source yet, so the
-// same 4 canned entries render for every contact. `type` drives the icon's
-// assistive text (matches the LWC `alternative-text`). Icon names
-// (log_a_call, email, event) all exist in the standard-sprite symbol set.
 const ACTIVITY_ITEMS = [
   { id: 'a1', type: 'call', iconName: 'log_a_call', subject: 'Follow-up call', date: '3 days ago', description: 'Discussed renewal timeline and next steps.' },
   { id: 'a2', type: 'email', iconName: 'email', subject: 'Proposal sent', date: '1 week ago', description: 'Sent updated pricing proposal via email.' },
@@ -29,7 +24,7 @@ type ContactDetailProps = {
 };
 
 export default function ContactDetail({ params }: ContactDetailProps) {
-  const contact = params.id ? getContactById(params.id) : undefined;
+  const contact = params.id ? getContactById(params.id) : null;
   const [following, setFollowing] = useState(false);
 
   if (!contact) {
@@ -42,9 +37,6 @@ export default function ContactDetail({ params }: ContactDetailProps) {
 
   const mailingAddress = `${contact.mailingStreet}, ${contact.mailingCity}, ${contact.mailingState} ${contact.mailingZip}`;
 
-  // Contact Details card body — the LWC `cardFields` (read-only
-  // lightning-input/textarea), rendered as static SLDS form elements
-  // (bold label + value). Description spans the full grid width.
   const cardFields = [
     { key: 'name', label: 'Full Name', value: contact.name },
     { key: 'company', label: 'Account Name', value: contact.company },
@@ -57,8 +49,6 @@ export default function ContactDetail({ params }: ContactDetailProps) {
     { key: 'description', label: 'Description', value: contact.description, fullWidth: true },
   ];
 
-  // PageHeader summary row — the LWC `detailFields` (Company, Title, Email,
-  // Phone). DSR PageHeader renders `details` as {label, content} pairs.
   const details = [
     { label: 'Company', content: contact.company },
     { label: 'Title', content: contact.title },
@@ -80,9 +70,6 @@ export default function ContactDetail({ params }: ContactDetailProps) {
         <Button label="Edit" />
         <Button label="Delete" />
         <Button label="Clone" />
-        {/* Content-fit width to match LWC's lightning-button-menu (no width set).
-            DSR defaults to slds-dropdown_medium (320px); width="xx-small" floors
-            at 96px and grows to fit the labels. See Contacts.tsx for rationale. */}
         <Dropdown
           align="right"
           width="xx-small"
@@ -120,10 +107,7 @@ export default function ContactDetail({ params }: ContactDetailProps) {
       <div className="slds-grid slds-gutters slds-m-top_medium">
         <div className="slds-col slds-size_1-of-1 slds-medium-size_8-of-12">
           <Card heading="Contact Details">
-            {/* slds-p-horizontal_small (0.5rem) not _medium: the DSR Card body
-                already insets its content, so _medium double-padded the fields
-                ~36px in from the card edge; the LWC record-home starts ~16px in
-                (parity A13). */}
+            {/* Use smaller padding because the DSR Card already insets its body. */}
             <div className="c-contact-details-grid slds-p-horizontal_small slds-p-vertical_medium">
               {cardFields.map((f) => (
                 <div
@@ -136,10 +120,7 @@ export default function ContactDetail({ params }: ContactDetailProps) {
                     {f.label}
                   </span>
                   <div className="slds-form-element__control">
-                    {/* Expose each value as a read-only textbox so it carries
-                        the same read-only form-control semantics as the LWC
-                        lightning-input read-only field (parity C20), not just
-                        anonymous static text. */}
+                    {/* Preserve the LWC read-only field semantics for assistive technology. */}
                     <div
                       className="slds-form-element__static"
                       role="textbox"
@@ -156,9 +137,6 @@ export default function ContactDetail({ params }: ContactDetailProps) {
         </div>
         <div className="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
           <Card heading="Activity" headerActions={activityActions}>
-            {/* _small (not _medium): the Card body already insets its content,
-                so activity rows started ~16px farther in than the LWC card;
-                pull them toward the left edge (parity A14). */}
             <div className="slds-p-horizontal_small slds-p-bottom_small">
               <ul className="slds-timeline">
                 {ACTIVITY_ITEMS.map((a) => (

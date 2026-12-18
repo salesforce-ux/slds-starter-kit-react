@@ -1,10 +1,7 @@
+import type { AppConfig, NavApp, NavPage } from '../contracts';
 import { shouldHandleLink } from '../router/location';
 import { useEffect, useRef, useState } from 'react';
 import { Dropdown } from '@salesforce/design-system-react';
-
-type NavPage = { navPage: string; navLabel: string; href: string };
-type NavApp = { id: string; label: string; isCurrent: boolean; href: string };
-type NavVariant = 'standard' | 'console' | 'builder';
 
 export default function GlobalNavigation({
   pages, currentPage, appLabel, onNavigate, hideWaffle, apps, onAppSwitch, variant = 'standard',
@@ -16,16 +13,11 @@ export default function GlobalNavigation({
   hideWaffle?: boolean;
   apps: NavApp[];
   onAppSwitch: (id: string) => void;
-  variant?: NavVariant;
+  variant?: AppConfig['variant'];
 }) {
   const [launcherOpen, setLauncherOpen] = useState(false);
   const launcherRef = useRef<HTMLDivElement>(null);
 
-  // Console app swaps the standard tab strip for an object switcher (matches
-  // the LWC globalNavigation `isConsole` branch): the primary bar shows the
-  // current page as a tab plus a chevron dropdown listing the app's pages,
-  // and the secondary bar is a divider placeholder (LWC leaves the workspace
-  // tab strip for a follow-up, so we mirror the empty divider here).
   const isConsole = variant === 'console';
   const currentPageLabel = pages.find((p) => p.navPage === currentPage)?.navLabel ?? 'Page Not Found';
   const switcherOptions = pages.map((p) => ({ label: p.navLabel, value: p.navPage }));
@@ -47,19 +39,8 @@ export default function GlobalNavigation({
   }, [launcherOpen]);
 
   return (
-    // Outer element is a <div> (not <nav>) so the secondary <nav> below isn't
-    // nested inside another nav — matches the LWC globalNavigation structure
-    // (slds-context-bar > __primary + <nav class="__secondary">). Console adds
-    // the SLDS `_tabs` modifier, same as the LWC contextBarClass getter.
     <div className={`slds-context-bar${isConsole ? ' slds-context-bar_tabs' : ''}`}>
       <div className="slds-context-bar__primary">
-        {/* App launcher (waffle). SLDS draws the 3x3 grid purely with CSS via
-            .slds-icon-waffle (no sprite icon needed). Clicking it toggles an
-            SLDS dropdown menu (one menuitem per app); picking an app calls
-            onAppSwitch and closes the menu, matching the LWC context bar's
-            app launcher. Hidden when Vertical Nav is enabled: the rail
-            already provides app switching, so the waffle would be redundant
-            (matches the LWC shell's hideWaffle behavior). */}
         {!hideWaffle && (
           <div className="slds-context-bar__icon-action app-launcher-trigger" ref={launcherRef}>
             <button
@@ -112,8 +93,6 @@ export default function GlobalNavigation({
         {isConsole && (
           <>
             <div className="slds-context-bar__item slds-context-bar__object-switcher slds-is-active">
-              {/* The current-page "main" tab. Non-interactive like the LWC
-                  version — the chevron dropdown does the page switching. */}
               <button
                 type="button"
                 className="slds-context-bar__label-action"
@@ -124,11 +103,6 @@ export default function GlobalNavigation({
                 <span className="slds-truncate" title={currentPageLabel}>{currentPageLabel}</span>
               </button>
             </div>
-            {/* Object switcher menu: a borderless (container) chevron button
-                that opens the app's page list; selecting a page navigates.
-                DSR Dropdown renders its own slds-dropdown-trigger + button +
-                slds-dropdown, standing in for the LWC lightning-button-icon +
-                slds-dropdown pair. Public-root export only. */}
             <Dropdown
               align="left"
               iconCategory="utility"
@@ -147,7 +121,6 @@ export default function GlobalNavigation({
       {isConsole ? (
         <div className="slds-context-bar__secondary" role="presentation">
           <div className="slds-context-bar__vertical-divider" />
-          {/* Workspace tab strip lives here in a follow-up pass (LWC stubs it too). */}
         </div>
       ) : (
         <nav className="slds-context-bar__secondary" role="navigation" aria-label="App navigation">

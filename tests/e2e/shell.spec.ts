@@ -11,7 +11,6 @@ import { test, expect } from '@playwright/test';
 test('profile menu opens, applies a selection, and stays open for the next', async ({ page }) => {
   await page.addInitScript(() => localStorage.clear());
   await page.goto('/app');
-  await page.waitForLoadState('networkidle');
 
   // Opens on trigger click.
   await page.getByRole('button', { name: /open profile menu/i }).click();
@@ -39,7 +38,6 @@ test('profile menu opens, applies a selection, and stays open for the next', asy
 
 test('global-header buttons open, switch, and close their docked panels', async ({ page }) => {
   await page.goto('/app');
-  await page.waitForLoadState('networkidle');
 
   const panel = page.getByRole('complementary', { name: 'Agentforce' });
   await expect(panel).toHaveCount(0);
@@ -61,10 +59,11 @@ test('global-header buttons open, switch, and close their docked panels', async 
 
 test('header and navigation stay visible when the page body scrolls', async ({ page }) => {
   await page.goto('/app');
-  await page.waitForLoadState('networkidle');
 
   const header = page.locator('.slds-global-header');
   const nav = page.locator('.slds-context-bar').first();
+  await expect(header).toBeVisible();
+  await expect(nav).toBeInViewport();
   const topBefore = await header.evaluate((el) => el.getBoundingClientRect().top);
 
   // The page body is the scroll container (parity A02), not the window.
@@ -80,7 +79,6 @@ test('header and navigation stay visible when the page body scrolls', async ({ p
 
 test('waffle app launcher opens', async ({ page }) => {
   await page.goto('/app');
-  await page.waitForLoadState('networkidle');
 
   await page.getByRole('button', { name: /app launcher/i }).click();
   // The launcher lists the configured apps as menu items.

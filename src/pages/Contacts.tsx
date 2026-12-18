@@ -1,3 +1,4 @@
+import type { SortDirection } from '../events';
 import { useMemo, useState } from 'react';
 import {
   SimpleDataTable,
@@ -15,8 +16,6 @@ import {
 } from '@salesforce/design-system-react';
 import { getAllContacts, type Contact } from '../data/contacts';
 
-// Fields the LWC `contacts.js` `filteredData` getter searches across
-// (name, company, title, email — not phone/mobile). Mirrored verbatim.
 const SEARCH_FIELDS: (keyof Contact)[] = ['name', 'company', 'title', 'email'];
 
 const ROW_ACTIONS = [
@@ -25,18 +24,12 @@ const ROW_ACTIONS = [
   { id: 'delete', label: 'Delete', value: 'delete' },
 ];
 
-// The list-view toolbar icons the LWC page header renders in its row-2 controls
-// slot (contacts.html: List View Controls / Change view / Edit List / Refresh,
-// then a Charts+Filters button group). Non-functional demo chrome — the LWC
-// button-icons carry no onclick either. Kept as data so the markup stays flat.
 const TOOLBAR_ICONS: { name: string; label: string }[] = [
   { name: 'settings', label: 'List View Controls' },
   { name: 'table', label: 'Change view' },
   { name: 'edit', label: 'Edit List' },
   { name: 'refresh', label: 'Refresh List' },
 ];
-
-type SortDirection = 'asc' | 'desc';
 
 type ContactsProps = {
   navigate: (path: string) => void;
@@ -49,10 +42,6 @@ export default function Contacts({ navigate }: ContactsProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selection, setSelection] = useState<Contact[]>([]);
 
-  // Search filters first (matches LWC's `filteredData` getter: case-insensitive
-  // substring match across name/company/title/email), then sort applies to the
-  // filtered set. Delete (see handleRowAction) always operates on `rows` — the
-  // full underlying list — by contact id, so it's unaffected by search/sort.
   const filtered = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     if (!term) return rows;
@@ -72,11 +61,7 @@ export default function Contacts({ navigate }: ContactsProps) {
     return copy;
   }, [filtered, sortColumn, sortDirection]);
 
-  // 1-based row position for the row-number column. DSR's SimpleDataTable exposes
-  // rowIndex only via an internal CellContext (off-limits — app code uses root
-  // exports only), so the number is derived from the row's position in the
-  // currently rendered `sorted` list (ids are unique). O(n) per row is fine for
-  // this demo-sized list.
+  // DSR exposes rowIndex through an internal context. Derive it from the displayed order to use public exports.
   const RowNumberCell = ({ item, ...props }: { item?: Contact }) => {
     const contact = item as Contact;
     const index = sorted.findIndex((c) => c.id === contact.id);
@@ -87,11 +72,7 @@ export default function Contacts({ navigate }: ContactsProps) {
     );
   };
 
-  // Custom cell that renders the contact name as an interactive, link-styled
-  // button that navigates to the detail route (matches the LWC 'button' column
-  // type with variant="base", which renders as a bold brand-blue link).
-  // `item` is typed optional here because SimpleDataTableColumn clones this element
-  // at runtime and injects `item`.
+  // DSR clones this cell and injects item at render time.
   const NameCell = ({ item, ...props }: { item?: Contact }) => {
     const contact = item as Contact;
     return (
@@ -107,7 +88,6 @@ export default function Contacts({ navigate }: ContactsProps) {
     );
   };
 
-  // Phone renders as a tel: link (LWC 'phone' column type — blue link).
   const PhoneCell = ({ item, ...props }: { item?: Contact }) => {
     const contact = item as Contact;
     return (
@@ -117,8 +97,6 @@ export default function Contacts({ navigate }: ContactsProps) {
     );
   };
 
-  // Email renders as a mailto: link with a leading envelope icon (LWC 'email'
-  // column type — blue link prefixed by a utility:email glyph).
   const EmailCell = ({ item, ...props }: { item?: Contact }) => {
     const contact = item as Contact;
     return (
@@ -145,15 +123,10 @@ export default function Contacts({ navigate }: ContactsProps) {
     setSortDirection(direction);
   };
 
-  // Controlled row selection (DSR selectRows="checkbox"). onRowChange hands back
-  // the full new selection array; mirror it into state so the checkboxes stay
-  // in sync. Non-functional beyond the visual — the LWC datatable's checkboxes
-  // drive nothing either.
   const handleRowChange = (_event: unknown, data: { selection: Record<string, unknown>[] }) => {
     setSelection(data.selection as Contact[]);
   };
 
-  // Signature matches SimpleDataTableRowActionsProps['onAction']: (event, { item, option }).
   const handleRowAction = (_event: unknown, data: { item: Record<string, unknown>; option: unknown }) => {
     const contact = data.item as Contact;
     const action = data.option as { value?: string };
@@ -182,10 +155,6 @@ export default function Contacts({ navigate }: ContactsProps) {
 
   const meta = `${sorted.length} item${sorted.length !== 1 ? 's' : ''} • Sorted by ${columnLabels[sortColumn]} • Updated a few seconds ago`;
 
-  // Two header controls, mirroring the LWC contacts template: the primary
-  // button group, then a separate "More Actions" button-menu (border-filled
-  // down chevron, right-aligned) holding "Printable View". Non-functional
-  // demo chrome — the LWC button-menu has no onselect handler either.
   const actions = () => (
     <>
       <PageHeaderControl>
@@ -197,10 +166,7 @@ export default function Contacts({ navigate }: ContactsProps) {
         </ButtonGroup>
       </PageHeaderControl>
       <PageHeaderControl>
-        {/* LWC's lightning-button-menu sets no width, so its menu is content-fit
-            (SLDS default min-width). DSR's Dropdown defaults to
-            slds-dropdown_medium (320px). width="xx-small" restores the LWC model:
-            a 96px floor that grows to fit the label ("Printable View"). */}
+        {/* Override DSR’s 320px menu default to match the content-fit LWC menu. */}
         <Dropdown
           align="right"
           width="xx-small"
@@ -214,11 +180,6 @@ export default function Contacts({ navigate }: ContactsProps) {
     </>
   );
 
-  // Row-2 controls, mirroring the LWC object-home page header: the search box
-  // (`lightning-input type="search"`, label-hidden, placeholder "Search this
-  // list..."), then the list-view toolbar button-icons and a Charts+Filters
-  // group. DSR's Controls collects each PageHeaderControl child into the
-  // .slds-page-header__col-controls slot, matching the LWC layout.
   const controls = () => (
     <>
       <PageHeaderControl>
@@ -228,8 +189,6 @@ export default function Contacts({ navigate }: ContactsProps) {
           assistiveText={{ label: 'Search Contacts' }}
           value={searchTerm}
           onChange={(_event, data) => setSearchTerm(data.value)}
-          // Magnifying-glass affordance + a Clear button once populated, matching
-          // the LWC search variant (parity C07).
           iconLeft={<InputIcon name="search" category="utility" assistiveText={{ icon: 'Search' }} />}
           iconRight={
             searchTerm ? (
@@ -278,8 +237,7 @@ export default function Contacts({ navigate }: ContactsProps) {
     </>
   );
 
-  // DSR warns unless isSorted and sortDirection are both truthy or both
-  // unset, so only the active column gets a sortDirection.
+  // DSR expects isSorted and sortDirection to be set together.
   const sortProps = (field: keyof Contact) => {
     const isSorted = sortColumn === field;
     return { sortable: true, isSorted, sortDirection: isSorted ? sortDirection : undefined };
@@ -287,10 +245,6 @@ export default function Contacts({ navigate }: ContactsProps) {
 
   return (
     <div className="slds-p-horizontal_medium">
-      {/* `truncate` from the DSR __examples__/object-home.jsx sample isn't in
-          this version's PageHeaderProps type, so it's omitted here. The
-          nameSwitcherDropdown renders the LWC "Switch list view" chevron next
-          to the title (bare down icon; non-functional demo chrome). */}
       <PageHeader
         icon={<Icon category="standard" name="contact" />}
         label="Contacts"
@@ -347,11 +301,7 @@ export default function Contacts({ navigate }: ContactsProps) {
         <SimpleDataTableColumn label="Email" property="email">
           <EmailCell />
         </SimpleDataTableColumn>
-        {/* SimpleDataTableRowActions builds its menu with no `width`, so DSR falls
-            back to the default `slds-dropdown_medium` (320px) — ~3x wider than
-            the LWC list row-action menu. Pass a width-constrained Dropdown;
-            SimpleDataTableRowActions merges this element's props over its defaults,
-            yielding `slds-dropdown_xx-small` (96px) to match LWC. */}
+        {/* A custom Dropdown overrides the row action menu’s 320px default to match LWC. */}
         <SimpleDataTableRowActions
           options={ROW_ACTIONS}
           onAction={handleRowAction}

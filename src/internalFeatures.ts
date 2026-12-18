@@ -1,19 +1,6 @@
-import type { ComponentType } from 'react';
-import type { AppConfig } from './apps.config';
-import type { PageProps } from './pages/registry';
-import type { RouteConfig } from './routes.config';
+import type { InternalFeature } from './contracts';
 
-type PagePlacement = { items: string[] } & (
-  | { after?: string; defaultPath?: never }
-  | { defaultPath: string; after?: never }
-);
-
-export type InternalFeature = {
-  apps?: Array<AppConfig & { variant: 'standard' | 'console' }>;
-  routes?: RouteConfig[];
-  components?: Record<string, ComponentType<PageProps>>;
-  pages?: Record<string, PagePlacement>;
-};
+export type { InternalFeature } from './contracts';
 
 const features = Object.values(
   import.meta.glob<InternalFeature>('./internal/*/feature.ts', { eager: true, import: 'default' }),

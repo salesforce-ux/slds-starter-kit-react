@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { ColorMode } from '../events';
 
-export type ColorMode = 'light' | 'dark' | 'system';
 const STORAGE_KEY = 'slds-ui-color-mode';
 const LEGACY_KEY = 'slds-ui-dark-mode';
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -15,8 +15,7 @@ function coerce(v: string | null): ColorMode | null {
 function readStored(): ColorMode {
   const current = coerce(localStorage.getItem(STORAGE_KEY));
   if (current) return current;
-  // One-time migration off the legacy key (React app stored a mode string
-  // there; the LWC app stored 'true'/'false' — coerce() handles both).
+  // The legacy key stores booleans in LWC and mode strings in React.
   const legacy = coerce(localStorage.getItem(LEGACY_KEY));
   if (legacy) {
     localStorage.setItem(STORAGE_KEY, legacy);

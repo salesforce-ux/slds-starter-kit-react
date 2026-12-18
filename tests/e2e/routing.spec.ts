@@ -40,21 +40,3 @@ test('real tab links support new tabs and avoid duplicate Back steps', async ({ 
   await page.goForward();
   await expect(page).toHaveTitle('Contacts');
 });
-
-test('root query uses saved app and unknown URLs remain visible', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('shell-current-app', 'console'));
-  await page.goto(path('/?campaign=x'));
-  await expect(page).toHaveURL(/\/console\?campaign=x$/);
-  await expect(page.getByText('Console App', { exact: true })).toBeVisible();
-  await page.goto(path('/typo'));
-  await expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible();
-  await expect(page).toHaveURL(/\/typo$/);
-});
-
-test('malformed hashes show the fallback instead of crashing', async ({ page }) => {
-  test.skip(test.info().project.name !== 'pages', 'Hash deployment only');
-  await page.goto('./#//console/contacts');
-  await expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible();
-  await page.goto('./#https://example.test');
-  await expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible();
-});

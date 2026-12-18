@@ -16,16 +16,9 @@ function readStoredPageName(): string {
 }
 
 type BuilderProps = {
-  // Fired when the builder-header Back action is clicked; App returns to the
-  // default app (mirrors the LWC `builderexit` event → handleBuilderExit).
   onExit?: () => void;
 };
 
-// Ports the LWC `page/builder`: a full-screen builder chrome (rendered outside
-// the global shell by App) with a builder header + toolbar, a docked
-// "Components" left panel (toggleable/closeable), a canvas empty state, and a
-// docked "Properties" right panel. The Settings action opens a modal that
-// persists the page name to localStorage['builder-page-name'].
 export default function Builder({ onExit }: BuilderProps) {
   const [pageName, setPageName] = useState<string>(readStoredPageName);
   const [showLeftPanel, setShowLeftPanel] = useState(true);
@@ -37,7 +30,6 @@ export default function Builder({ onExit }: BuilderProps) {
     try {
       localStorage.setItem(STORAGE_KEY_PAGE_NAME, next);
     } catch {
-      /* storage unavailable; non-fatal */
     }
     setSettingsOpen(false);
   };

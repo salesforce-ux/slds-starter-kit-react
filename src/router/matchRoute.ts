@@ -1,12 +1,12 @@
-import { routes, type RouteConfig } from '../routes.config';
-import { getAppForPath, stripAppPrefix, type AppConfig } from '../apps.config';
+import type { AppConfig, RouteConfig } from '../contracts';
+import { routes } from '../routes.config';
+import { getAppForPath, stripAppPrefix } from '../apps.config';
 
 export function matchRoute(
   logicalPath: string
 ): { route: RouteConfig; params: Record<string, string>; app: AppConfig } | null {
   const app = getAppForPath(logicalPath);
   if (!app) return null;
-  // Builder owns its entire prefix as one focused experience.
   const subPath = app.variant === 'builder' ? '/' : stripAppPrefix(logicalPath, app);
   const candidates = [
     ...routes.filter((r) => r.app === app.id),

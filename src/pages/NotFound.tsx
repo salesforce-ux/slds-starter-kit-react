@@ -1,11 +1,5 @@
 import { Icon, Button } from '@salesforce/design-system-react';
 
-// Mirrors the LWC `page/notFound` template: a small centered illustration
-// (utility:error), "Page Not Found" heading, body copy, and a brand
-// "Go to Home" button. Rendered by App.tsx as the route fallback in place of
-// the generic dev-slice Placeholder.
-// App.tsx renders every route Outlet with `params` + `navigate`; accept (and
-// ignore) `params` so the shared call site type-checks against this page too.
 export default function NotFound({
   navigate,
 }: {

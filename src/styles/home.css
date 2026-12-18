@@ -4,11 +4,7 @@
 
 .spinner-demo {
   height: 100px;
-  /* The DSR Spinner's .slds-spinner_container carries SLDS z-index 9051, which
-     is ABOVE the modal backdrop (9000). .slds-is-relative alone (position:
-     relative, z-index auto) doesn't create a stacking context, so the spinner
-     would otherwise paint on top of an open modal. isolation:isolate traps the
-     spinner's stacking inside this box, keeping it under the modal overlay. */
+  /* Isolate the DSR spinner so its 9051 z-index stays below the modal backdrop. */
   isolation: isolate;
 }
 
@@ -29,12 +25,7 @@
   }
 }
 
-/*
-  DSR's DatePicker wraps its input in an inline-block `.slds-dropdown-trigger`,
-  so the field collapses to the browser's default input width (~187px) instead
-  of filling its grid column like the sibling text/phone inputs. Make the
-  trigger block-level so the input stretches to the column width (parity C02).
-*/
+/* DSR’s inline-block DatePicker wrapper prevents the input from filling its column. */
 .home-datepicker {
   display: block;
 }

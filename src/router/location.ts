@@ -34,11 +34,11 @@ export function destination(path: string, appId?: string): string {
   return withAppPrefix(normalized, app);
 }
 
+/** Preserves explicit app prefixes and scopes other paths to the given or active app. */
 export function linkHref(path: string, appId?: string): string {
   return browserHref(destination(path, appId));
 }
 
-/** Intercept only ordinary same-tab navigation. */
 export function shouldHandleLink(event: {
   defaultPrevented: boolean; button: number;
   metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean;

@@ -1,9 +1,5 @@
 import { Button } from '@salesforce/design-system-react';
 
-// Placeholder body copy for each header-launched panel, mirroring the LWC
-// shell's docked utility panels (heading + placeholder content + close). The
-// LWC panels are demo chrome with no real content, so a short descriptive line
-// stands in for each.
 const PANEL_BODY: Record<string, string> = {
   Agentforce: 'Agentforce assistant panel. Conversations and suggested actions appear here.',
   'Guidance Center': 'Guidance Center panel. Walkthroughs and learning resources appear here.',

@@ -1,11 +1,7 @@
+import type { AppConfig, NavApp, NavPage } from '../contracts';
 import GlobalHeader from './GlobalHeader';
 import GlobalNavigation from '../ui/GlobalNavigation';
-import type { ColorMode } from '../theme/useColorMode';
-import type { SldsVersion } from '../theme/useSldsVersion';
-
-type NavPage = { navPage: string; navLabel: string; href: string };
-type NavApp = { id: string; label: string; isCurrent: boolean; href: string };
-type NavVariant = 'standard' | 'console' | 'builder';
+import type { ColorMode, SldsVersion } from '../events';
 
 export default function GlobalShell({
   pages, currentPage, appLabel, onNavigate, colorMode, onColorModeChange,
@@ -19,7 +15,7 @@ export default function GlobalShell({
   hideWaffle?: boolean;
   apps: NavApp[];
   onAppSwitch: (id: string) => void;
-  variant?: NavVariant;
+  variant?: AppConfig['variant'];
   selectedPanel?: string | null;
   onPanelToggle: (name: string) => void;
 }) {

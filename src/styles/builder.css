@@ -1,7 +1,3 @@
-/* Builder page chrome. Ports the LWC `page/builder` + `ui/panel` styles.
-   The LWC builder uses `:host { height: 100% }` inside the app shell; here
-   Builder renders full-screen (App bypasses the global shell), so the root
-   fills the viewport directly. */
 html.builder-active {
   overscroll-behavior-x: none;
   overscroll-behavior-y: none;
@@ -40,8 +36,6 @@ html.builder-active {
   height: 100%;
 }
 
-/* Mirrors the LWC `ui/panel` :host — the docked-panel content is a flex column
-   so the header stays pinned and the body scrolls. */
 .builder-panel {
   display: flex;
   flex-direction: column;

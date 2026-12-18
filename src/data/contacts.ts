@@ -126,6 +126,6 @@ export function getAllContacts(): Contact[] {
   return [...CONTACTS];
 }
 
-export function getContactById(id: string): Contact | undefined {
-  return CONTACTS.find((c) => c.id === id);
+export function getContactById(id: string): Contact | null {
+  return CONTACTS.find((c) => c.id === id) ?? null;
 }

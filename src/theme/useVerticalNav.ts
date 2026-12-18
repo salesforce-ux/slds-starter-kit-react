@@ -17,7 +17,6 @@ export function useVerticalNav() {
     try {
       localStorage.setItem(STORAGE_KEY, String(next));
     } catch {
-      /* storage unavailable; non-fatal */
     }
     setState(next);
   }, []);
